@@ -63,7 +63,7 @@ For full pipeline documentation, see `docs/book/book.html`
 
 ```c++
 // Stage 1: Accept a timestamp and a vector of stats and compress them
-class CompressionStage : public simdb::pipeline::Stage
+class CompressionStage : public simdb::pipeline::CompressionStage
 {
 public:
     using ZlibIn  = std::pair<uint64_t, std::vector<double>>;
@@ -89,8 +89,8 @@ private:
             // Carry over the timestamp (uint64_t, e.g. simulation tick/cycle).
             output.first = input.first;
 
-            // Compress and send.
-            simdb::compressData(input.second, output.second);
+            // Compress and send. The level is chosen from the thread's sleep %.
+            simdb::compressData(input.second, output.second, getBestCompressionLevel_());
             output_queue_->emplace(std::move(output));
 
             // Inform SimDB that we should keep running this stage without sleeping.
